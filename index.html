@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>تقرير أداء حملات تيك توك — فولما روستري</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<style>
+  :root{
+    --cream:#FFF5E3;
+    --teal-dark:#012733;
+    --teal-mid:#2e576b;
+    --beige:#e8d6b2;
+    --beige-soft:rgba(232,214,178,0.5);
+    --amber:#a8763e;
+    --amber-soft:rgba(168,118,62,0.12);
+    --sage:#4f7a5b;
+    --sage-soft:rgba(79,122,91,0.12);
+    --rust:#9c4a36;
+    --rust-soft:rgba(156,74,54,0.12);
+    --white:#ffffff;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--cream);
+    color:var(--teal-dark);
+    font-family:'Tajawal',sans-serif;
+    line-height:1.7;
+  }
+  .wrap{max-width:1140px;margin:0 auto;padding:0 24px 80px;}
+
+  /* ===== Header ===== */
+  header{
+    background:linear-gradient(135deg,var(--teal-dark),var(--teal-mid));
+    color:var(--cream);
+    padding:54px 24px 46px;
+    position:relative;
+    overflow:hidden;
+  }
+  header::after{
+    content:"";
+    position:absolute;
+    inset:0;
+    background:radial-gradient(circle at 85% 20%, rgba(232,214,178,0.18), transparent 55%);
+  }
+  .header-inner{max-width:1140px;margin:0 auto;position:relative;z-index:1;}
+  .brand-tag{
+    display:inline-flex;align-items:center;gap:8px;
+    background:rgba(255,245,227,0.12);
+    border:1px solid rgba(255,245,227,0.3);
+    padding:6px 16px;border-radius:30px;
+    font-size:13px;letter-spacing:.5px;margin-bottom:22px;
+  }
+  header h1{font-size:32px;font-weight:800;margin:0 0 10px;}
+  header p.sub{font-size:15.5px;color:var(--beige);margin:0;max-width:680px;}
+  .header-meta{
+    display:flex;flex-wrap:wrap;gap:28px;
+    margin-top:30px;padding-top:22px;
+    border-top:1px solid rgba(255,245,227,0.18);
+  }
+  .header-meta div{font-size:13.5px;color:rgba(255,245,227,0.85);}
+  .header-meta strong{display:block;color:var(--cream);font-size:15px;font-weight:700;margin-bottom:2px;}
+
+  section{margin-top:56px;}
+  .section-title{display:flex;align-items:baseline;gap:12px;margin-bottom:22px;}
+  .section-title .num{
+    font-size:13px;font-weight:700;color:var(--white);
+    background:var(--teal-mid);width:30px;height:30px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;flex-shrink:0;
+  }
+  .section-title h2{font-size:22px;font-weight:800;margin:0;color:var(--teal-dark);}
+  .section-title span.tag{font-size:13px;color:var(--amber);font-weight:500;}
+
+  /* ===== KPI cards ===== */
+  .kpi-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;}
+  .kpi{
+    background:var(--white);
+    border:1px solid var(--beige-soft);
+    border-radius:14px;padding:20px 20px 18px;
+    box-shadow:0 2px 10px rgba(1,39,51,0.05);
+  }
+  .kpi .label{font-size:13px;color:var(--teal-mid);margin-bottom:8px;font-weight:500;}
+  .kpi .value{font-size:25px;font-weight:800;color:var(--teal-dark);}
+  .kpi .value small{font-size:14px;font-weight:500;color:var(--teal-mid);}
+  .kpi .note{font-size:12.5px;color:#8a7a5f;margin-top:6px;}
+  .kpi.flag{border-color:rgba(156,74,54,0.35);background:var(--rust-soft);}
+  .kpi.flag .value{color:var(--rust);}
+
+  /* ===== Finding cards ===== */
+  .finding{
+    background:var(--white);
+    border-radius:14px;
+    border:1px solid var(--beige-soft);
+    padding:22px 24px;margin-bottom:14px;
+    display:grid;grid-template-columns:48px 1fr;gap:16px;
+    box-shadow:0 2px 10px rgba(1,39,51,0.04);
+  }
+  .finding .icon{
+    width:48px;height:48px;border-radius:12px;
+    display:flex;align-items:center;justify-content:center;
+    font-weight:800;font-size:18px;color:var(--white);flex-shrink:0;
+  }
+  .finding.critical .icon{background:var(--rust);}
+  .finding.warn .icon{background:var(--amber);}
+  .finding h3{margin:0 0 6px;font-size:16.5px;font-weight:700;color:var(--teal-dark);}
+  .finding p{margin:0 0 6px;font-size:14.5px;color:#374b52;}
+  .finding .action{
+    margin-top:10px;font-size:13.5px;background:var(--beige-soft);
+    border-right:3px solid var(--amber);padding:8px 12px;border-radius:8px;color:var(--teal-dark);
+  }
+
+  /* ===== Chart card ===== */
+  .card{
+    background:var(--white);border-radius:16px;
+    border:1px solid var(--beige-soft);
+    padding:24px;box-shadow:0 2px 10px rgba(1,39,51,0.05);
+  }
+  .chart-box{position:relative;height:300px;margin-top:8px;}
+  .legend-note{font-size:12.5px;color:#8a7a5f;margin-top:14px;}
+
+  /* ===== Tables ===== */
+  table{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px;}
+  thead th{
+    background:var(--teal-dark);color:var(--cream);
+    font-weight:700;font-size:13px;padding:11px 12px;text-align:right;
+  }
+  thead th:first-child{border-radius:10px 0 0 0;}
+  thead th:last-child{border-radius:0 10px 0 0;}
+  tbody td{padding:10px 12px;border-bottom:1px solid var(--beige-soft);color:var(--teal-dark);}
+  tbody tr:hover{background:var(--beige-soft);}
+  tbody tr:last-child td{border-bottom:none;}
+  .pill{
+    display:inline-block;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:700;
+  }
+  .pill.good{background:var(--sage-soft);color:var(--sage);}
+  .pill.mid{background:var(--amber-soft);color:var(--amber);}
+  .pill.bad{background:var(--rust-soft);color:var(--rust);}
+  .pill.tiny{background:#eee;color:#888;}
+  .num-cell{font-weight:700;}
+
+  /* ===== Budget stage cards ===== */
+  .stage-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;}
+  .stage{
+    border-radius:16px;padding:24px;color:var(--white);
+    display:flex;flex-direction:column;gap:10px;
+    box-shadow:0 4px 16px rgba(1,39,51,0.1);
+  }
+  .stage.s1{background:linear-gradient(160deg,var(--teal-mid),var(--teal-dark));}
+  .stage.s2{background:linear-gradient(160deg,#7a5a36,var(--amber));}
+  .stage.s3{background:linear-gradient(160deg,#3d5a47,var(--sage));}
+  .stage .stage-label{font-size:12.5px;opacity:.85;letter-spacing:.5px;}
+  .stage .stage-amount{font-size:26px;font-weight:800;}
+  .stage .stage-amount small{font-size:14px;font-weight:500;}
+  .stage .stage-when{font-size:13px;opacity:.9;border-bottom:1px solid rgba(255,255,255,0.25);padding-bottom:10px;}
+  .stage ul{margin:0;padding-right:18px;font-size:13px;line-height:1.6;}
+  .stage .gate{font-size:12.5px;background:rgba(255,255,255,0.14);border-radius:8px;padding:8px 10px;margin-top:auto;}
+
+  .crosscheck{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:20px;}
+  .cc-card{background:var(--white);border:1px solid var(--beige-soft);border-radius:14px;padding:18px 20px;}
+  .cc-card h4{margin:0 0 8px;font-size:14px;color:var(--teal-mid);}
+  .cc-card .big{font-size:20px;font-weight:800;color:var(--teal-dark);}
+  .cc-card p{font-size:13px;color:#5a6b70;margin:6px 0 0;}
+
+  /* ===== Action plan ===== */
+  .action-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px;}
+  .action-list li{
+    display:flex;gap:14px;align-items:flex-start;
+    background:var(--white);border:1px solid var(--beige-soft);
+    border-radius:12px;padding:14px 16px;
+  }
+  .action-list .order{
+    background:var(--teal-mid);color:var(--white);font-weight:800;font-size:13px;
+    width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;
+  }
+  .action-list li.urgent .order{background:var(--rust);}
+  .action-list .txt{font-size:14px;color:var(--teal-dark);}
+  .action-list .txt b{display:block;font-size:13px;color:var(--amber);margin-bottom:2px;}
+
+  .assump{
+    background:var(--beige-soft);border-radius:14px;padding:20px 24px;font-size:13.5px;color:#3c4f55;
+  }
+  .assump li{margin-bottom:8px;}
+
+  footer{
+    margin-top:70px;padding:26px 24px;text-align:center;
+    color:var(--teal-mid);font-size:12.5px;border-top:1px solid var(--beige-soft);
+  }
+  footer .logo-line{font-weight:800;color:var(--teal-dark);font-size:14px;margin-bottom:4px;}
+
+  @media (max-width:760px){
+    .kpi-grid{grid-template-columns:repeat(2,1fr);} 
+    .stage-grid{grid-template-columns:1fr;}
+    .crosscheck{grid-template-columns:1fr;}
+    .finding{grid-template-columns:40px 1fr;}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <span class="brand-tag">☕ فولما روستري — تقرير تسويق رقمي</span>
+    <h1>تقرير أداء حملات تيك توك الإعلانية</h1>
+    <p class="sub">تحليل شامل لأداء الإنفاق الإعلاني، وتوصية بميزانية تسويق شهرية مبنية على بيانات الحساب ومؤشرات فولما الداخلية.</p>
+    <div class="header-meta">
+      <div><strong>الفترة المُغطاة في الملف</strong>1 إبريل – 16 يونيو 2026</div>
+      <div><strong>فترة النشاط الإعلاني الفعلي</strong>27 إبريل – 16 يونيو 2026 (51 يوماً)</div>
+      <div><strong>تاريخ إعداد التقرير</strong>17 يونيو 2026</div>
+      <div><strong>المصدر</strong>تصدير TikTok Ads Manager — حساب Volma Roastery</div>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <!-- 1. KPIs -->
+  <section>
+    <div class="section-title"><span class="num">١</span><h2>نظرة سريعة على الأداء</h2></div>
+    <div class="kpi-grid">
+      <div class="kpi">
+        <div class="label">إجمالي الإنفاق الفعلي</div>
+        <div class="value">2,823.12 <small>ريال</small></div>
+        <div class="note">≈ 1,661 ريال/شهر بمعدل الإنفاق الحالي (55.4 ريال/يوم)</div>
+      </div>
+      <div class="kpi">
+        <div class="label">مرات مشاهدة الفيديو</div>
+        <div class="value">500,858</div>
+        <div class="note">معدل المشاهدة 97.9% — نسبة النقر الإجمالية (CTR) 1.70%</div>
+      </div>
+      <div class="kpi">
+        <div class="label">زيارات صفحة المنتج</div>
+        <div class="value">1,555</div>
+        <div class="note">تكلفة الزيارة 1.82 ريال — معدل تحويل من المشاهدة 34.9%</div>
+      </div>
+      <div class="kpi">
+        <div class="label">عمليات بدء الدفع (شرائح معروفة، رقم موثوق)</div>
+        <div class="value">80</div>
+        <div class="note">بتكلفة 35.26 ريال للعملية — هذا الرقم المعتمد في التوصيات أدناه</div>
+      </div>
+      <div class="kpi">
+        <div class="label">قيمة السلال عند بدء الدفع (شرائح معروفة)</div>
+        <div class="value">10,962 <small>ريال</small></div>
+        <div class="note">متوسط 137 ريال/سلة — متقارب مع متوسط قيمة الطلب الفعلي لفولما</div>
+      </div>
+      <div class="kpi flag">
+        <div class="label">عمليات شراء مكتملة مرصودة عبر بكسل تيك توك</div>
+        <div class="value">0</div>
+        <div class="note">طوال 51 يوماً — فجوة تتبع حرجة، تفصيل في القسم 2</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. Critical findings -->
+  <section>
+    <div class="section-title"><span class="num">٢</span><h2>النتائج الحرجة قبل اتخاذ قرار الميزانية</h2></div>
+
+    <div class="finding critical">
+      <div class="icon">!</div>
+      <div>
+        <h3>فجوة تتبع حرجة في حدث "الشراء المكتمل"</h3>
+        <p>بكسل تيك توك يرصد "بدء الدفع" (InitiateCheckout) فقط، ولم يُسجَّل أي حدث "شراء مكتمل" (Purchase/CompletePayment) خلال 51 يوماً من النشاط الإعلاني — رغم أن المتجر حقّق مبيعات فعلية خلال هذه الفترة. النتيجة: خوارزمية تيك توك تُحسِّن التوصيل بناءً على نية الشراء فقط لا الشراء الفعلي، ولا يمكن حالياً حساب العائد الحقيقي على الإنفاق (ROAS).</p>
+        <div class="action">الإجراء: ربط حدث اكتمال الدفع من سلة (Salla) مع تيك توك عبر تطبيق سلة الرسمي لتيك توك أو TikTok Events API، بأسرع وقت ممكن.</div>
+      </div>
+    </div>
+
+    <div class="finding warn">
+      <div class="icon">٪</div>
+      <div>
+        <h3>شريحة بيانات شاذة تُضخّم الأرقام الإجمالية المعروضة في تيك توك</h3>
+        <p>شريحة "غير محدد العمر/الجنس" مسؤولة عن 226 من إجمالي 306 عملية بدء دفع (74%) و30,831 ريال من قيمة السلال (74%) — بإنفاق إعلاني فعلي لا يتجاوز 2.37 ريال لكامل الفترة. هذا غير منطقي تجارياً كنتيجة إعلان مدفوع، ولا يمكن الاعتماد عليه في قرارات الميزانية.</p>
+        <div class="action">جميع الأرقام والتوصيات في هذا التقرير مبنية فقط على الشرائح ذات العمر/الجنس المعروف (إنفاق 2,820.75 ريال، 80 عملية بدء دفع). يُنصح بمراجعة الشريحة الشاذة مع دعم تيك توك أو Events Manager قبل اعتمادها في أي تقرير آخر.</div>
+      </div>
+    </div>
+
+    <div class="finding warn">
+      <div class="icon">⏱</div>
+      <div>
+        <h3>الإنفاق الحالي تحت "عتبة التعلّم" لخوارزمية تيك توك</h3>
+        <p>تحتاج المجموعة الإعلانية لنحو 50 حدث تحسين أسبوعياً للخروج من "مرحلة التعلّم" والوصول لتوصيل مستقر. المجموعة الرئيسية حققت ~10 عمليات بدء دفع حقيقية أسبوعياً فقط (80 ÷ 8 أسابيع) — أقل من خُمس العتبة المطلوبة، وهذا يفسّر جزئياً التذبذب الكبير في التكلفة بين الأسابيع (من 7.2 إلى 51.7 ريال للعملية).</p>
+      </div>
+    </div>
+
+    <div class="finding warn">
+      <div class="icon">⚙</div>
+      <div>
+        <h3>93% من صفوف البيانات بميزانية "بلا حد" (No Limit)</h3>
+        <p>130 من 140 صفاً تعمل بميزانية مفتوحة دون سقف يومي/شهري محدد، حيث يتحكم النظام بسرعة الإنفاق تلقائياً. الإنفاق الحالي محدود طبيعياً بسبب ضيق الاستهداف، لكن مع أي زيادة في الميزانية يصبح وضع سقف صريح ضرورياً للتحكم في التكلفة والتنبؤ بها.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Weekly trend -->
+  <section>
+    <div class="section-title"><span class="num">٣</span><h2>الأداء الأسبوعي</h2><span class="tag">(شرائح معروفة فقط)</span></div>
+    <div class="card">
+      <div class="chart-box"><canvas id="weeklyChart"></canvas></div>
+      <p class="legend-note">الأعمدة: الإنفاق الأسبوعي (ريال، المحور الأيسر) — الخط: عدد عمليات بدء الدفع الحقيقية (المحور الأيمن). أفضل أسبوع من حيث التوازن بين الحجم والكفاءة: <b>1–7 يونيو</b> (17 عملية بتكلفة 24.13 ريال/عملية). أعلى تكلفة للعملية: أسبوع 25–31 مايو (50.79 ريال) وأسبوع 15–16 يونيو (51.65 ريال — مجموعة إعلانية جديدة "Copy 1" بدأت للتو وما زالت في مرحلة تعلّم مبكرة، وهذا متوقع).</p>
+    </div>
+  </section>
+
+  <!-- 4. Segments -->
+  <section>
+    <div class="section-title"><span class="num">٤</span><h2>الأداء حسب العمر والجنس</h2></div>
+    <div class="card">
+      <div class="chart-box"><canvas id="segmentChart"></canvas></div>
+      <p class="legend-note">تكلفة عملية بدء الدفع الواحدة (ريال) لكل شريحة — الأقل هو الأفضل. الشرائح المعلَّمة بـ ✦ سجّلت عملية واحدة فقط ولا يُعتمد عليها إحصائياً بعد.</p>
+    </div>
+
+    <div class="card" style="margin-top:18px;overflow-x:auto;">
+      <table>
+        <thead>
+          <tr>
+            <th>الشريحة</th>
+            <th>الإنفاق (ريال)</th>
+            <th>% من الإنفاق</th>
+            <th>عمليات بدء الدفع</th>
+            <th>التكلفة/عملية (ريال)</th>
+            <th>التقييم</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>إناث 18-24</td><td class="num-cell">285.81</td><td>10.1%</td><td>19</td><td class="num-cell">15.04</td><td><span class="pill good">أفضل أداء</span></td></tr>
+          <tr><td>ذكور 35-44</td><td class="num-cell">288.10</td><td>10.2%</td><td>16</td><td class="num-cell">18.01</td><td><span class="pill good">أداء ممتاز</span></td></tr>
+          <tr><td>إناث 55+</td><td class="num-cell">148.71</td><td>5.3%</td><td>9</td><td class="num-cell">16.52</td><td><span class="pill good">أداء ممتاز</span></td></tr>
+          <tr><td>إناث 35-44</td><td class="num-cell">375.04</td><td>13.3%</td><td>10</td><td class="num-cell">37.50</td><td><span class="pill mid">متوسط</span></td></tr>
+          <tr><td>إناث 25-34</td><td class="num-cell">823.74</td><td>29.2%</td><td>15</td><td class="num-cell">54.92</td><td><span class="pill mid">أكبر حصة إنفاق، كفاءة متوسطة</span></td></tr>
+          <tr><td>ذكور 55+</td><td class="num-cell">44.79</td><td>1.6%</td><td>1</td><td class="num-cell">44.79</td><td><span class="pill tiny">✦ عينة صغيرة جداً</span></td></tr>
+          <tr><td>ذكور 45-54</td><td class="num-cell">64.44</td><td>2.3%</td><td>1</td><td class="num-cell">64.44</td><td><span class="pill tiny">✦ عينة صغيرة جداً</span></td></tr>
+          <tr><td>ذكور 25-34</td><td class="num-cell">543.32</td><td>19.3%</td><td>7</td><td class="num-cell">77.62</td><td><span class="pill bad">أداء ضعيف</span></td></tr>
+          <tr><td>إناث 45-54</td><td class="num-cell">90.88</td><td>3.2%</td><td>1</td><td class="num-cell">90.88</td><td><span class="pill tiny">✦ عينة صغيرة جداً</span></td></tr>
+          <tr><td>ذكور 18-24</td><td class="num-cell">154.82</td><td>5.5%</td><td>1</td><td class="num-cell">154.82</td><td><span class="pill bad">أضعف أداء</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 5. Campaigns -->
+  <section>
+    <div class="section-title"><span class="num">٥</span><h2>مقارنة الحملات والمجموعات الإعلانية</h2></div>
+    <div class="card" style="overflow-x:auto;">
+      <table>
+        <thead>
+          <tr><th>الحملة / المجموعة</th><th>نوع الميزانية</th><th>الإنفاق (ريال)</th><th>الحالة</th><th>ملاحظة</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><b>المبيعات</b> (الحملة الأساسية)</td>
+            <td>بلا حد</td>
+            <td class="num-cell">2,701.54</td>
+            <td><span class="pill good">نشطة</span></td>
+            <td>96% من إجمالي الإنفاق، نشطة طوال الفترة منذ 29 إبريل</td>
+          </tr>
+          <tr>
+            <td>↳ المجموعة الإعلانية الأساسية</td>
+            <td>—</td>
+            <td class="num-cell">2,415.12</td>
+            <td><span class="pill good">نشطة</span></td>
+            <td>المصدر الرئيسي لعمليات بدء الدفع منذ بداية الفترة</td>
+          </tr>
+          <tr>
+            <td>↳ نسخة جديدة "Copy 1"</td>
+            <td>—</td>
+            <td class="num-cell">286.42</td>
+            <td><span class="pill mid">حديثة</span></td>
+            <td>بدأت ~8 يونيو، لا تزال في مرحلة تعلّم مبكرة (تكلفة أعلى من المتوقع)</td>
+          </tr>
+          <tr>
+            <td><b>VOLMA_1st Moment</b></td>
+            <td>يومية (150 ريال/يوم)</td>
+            <td class="num-cell">121.58</td>
+            <td><span class="pill tiny">متوقفة</span></td>
+            <td>عملت أسبوعاً واحداً فقط (27 إبريل–3 مايو) دون استهلاك سقف الميزانية، صفر عمليات بدء دفع، تبدو حملة تعريفية بالعلامة لا حملة تحويل</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 6. Budget recommendation -->
+  <section>
+    <div class="section-title"><span class="num">٦</span><h2>التوصية بالميزانية التسويقية الشهرية</h2></div>
+
+    <div class="crosscheck">
+      <div class="cc-card">
+        <h4>من أسفل لأعلى — بناءً على بيانات الحملة</h4>
+        <div class="big">~1,661 ريال/شهر (المعدل الحالي)</div>
+        <p>الإنفاق الفعلي حالياً منخفض جداً لتوليد حجم بيانات كافٍ (10 من 50 حدث تحسين أسبوعي مطلوب)، ويحتاج لزيادة تدريجية لا قفزة مفاجئة.</p>
+      </div>
+      <div class="cc-card">
+        <h4>من أعلى لأسفل — كنسبة من الإيرادات</h4>
+        <div class="big">1,328 – 2,657 ريال/شهر</div>
+        <p>بافتراض إيرادات فولما الحالية (~13,283 ريال/شهر) ونسبة تسويق معيارية لمتاجر التجارة الإلكترونية في مرحلة اكتساب العملاء (10%–20% من الإيرادات).</p>
+      </div>
+    </div>
+
+    <p style="font-size:14.5px;color:#374b52;margin-bottom:24px;">↳ تتقاطع النتيجتان عند نطاق <b>2,200 – 2,800 ريال/شهر</b> كميزانية مناسبة للمرحلة القادمة — وهو أساس التوصية أدناه.</p>
+
+    <div class="stage-grid">
+      <div class="stage s1">
+        <div class="stage-label">المرحلة 1 — التثبيت والتصحيح</div>
+        <div class="stage-amount">2,500 <small>ريال/شهر</small></div>
+        <div class="stage-when">الشهر القادم (~83 ريال/يوم)</div>
+        <ul>
+          <li>60% (1,500 ريال): إعادة توزيع الإنفاق نحو الشرائح الأفضل أداءً (إناث 18-24، إناث 55+، ذكور 35-44)</li>
+          <li>25% (625 ريال): حملة استرجاع لمن بدأ الدفع ولم يكمله، بالتكامل مع رسائل السلة المتروكة الحالية</li>
+          <li>15% (375 ريال): تجربة إبداعات جديدة لتحسين معدل المشاهدة في الثانيتين 2 و6</li>
+        </ul>
+        <div class="gate">شرط الانتقال: تفعيل تتبع "الشراء المكتمل" لأسبوعين + 30 عملية شراء موثقة + ROAS ≥ 2.9x</div>
+      </div>
+      <div class="stage s2">
+        <div class="stage-label">المرحلة 2 — التوسّع المتحقَّق منه</div>
+        <div class="stage-amount">4,000–5,000 <small>ريال/شهر</small></div>
+        <div class="stage-when">الشهر 2-3 — مشروط بنتائج المرحلة 1</div>
+        <ul>
+          <li>التوزيع يُعاد بناءً على عائد الشراء الفعلي لا بدء الدفع فقط</li>
+          <li>توسيع حملة الاسترجاع لتشمل زوار الموقع الأوسع</li>
+          <li>زيادة حصة الشرائح المؤكَّد نجاحها بعد قياس ROAS الحقيقي</li>
+        </ul>
+        <div class="gate">شرط الانتقال: ROAS مؤكد فوق نقطة التعادل لمدة 4 أسابيع متتالية</div>
+      </div>
+      <div class="stage s3">
+        <div class="stage-label">المرحلة 3 — النمو</div>
+        <div class="stage-amount">7,000–8,000 <small>ريال/شهر</small></div>
+        <div class="stage-when">الشهر 4 فأكثر — مشروط بنتائج المرحلة 2</div>
+        <ul>
+          <li>يُعتمد فقط إذا أكّدت بيانات الشراء أن العائد يدعم هذا المستوى</li>
+          <li>يجب أن يتماشى مع الهامش الربحي والقدرة التشغيلية لفولما</li>
+          <li>الاستفادة من القيمة الدائمة للعميل (LTV) عبر برنامج "رفيق فولما"</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. Action plan -->
+  <section>
+    <div class="section-title"><span class="num">٧</span><h2>خطة العمل التالية</h2></div>
+    <ul class="action-list">
+      <li class="urgent"><div class="order">1</div><div class="txt"><b>عاجل</b>ربط حدث "اكتمال الدفع" بين سلة وتيك توك (Events API أو تطبيق سلة الرسمي)</div></li>
+      <li class="urgent"><div class="order">2</div><div class="txt"><b>عاجل</b>مراجعة شريحة "غير محدد العمر/الجنس" مع دعم تيك توك أو Events Manager للتحقق من مصدر الـ226 عملية</div></li>
+      <li><div class="order">3</div><div class="txt">تقليص الاستهداف لشريحة ذكور 18-24، وعدم اتخاذ قرار حول الشرائح ذات العينة الواحدة (45-54، 55+ ذكور) حتى تتوفر بيانات أكبر</div></li>
+      <li><div class="order">4</div><div class="txt">زيادة الحصة النسبية من الميزانية للشرائح الأفضل أداءً: إناث 18-24، إناث 55+، ذكور 35-44</div></li>
+      <li><div class="order">5</div><div class="txt">إطلاق حملة استرجاع (Retargeting) لعمليات بدء الدفع غير المكتملة</div></li>
+      <li><div class="order">6</div><div class="txt">وضع سقف ميزانية يومي/شهري صريح بدل "بلا حد" قبل أي زيادة في الإنفاق</div></li>
+      <li><div class="order">7</div><div class="txt">تجديد الإبداعات الإعلانية لرفع معدل المشاهدة بعد الثانية 2 والثانية 6 (حالياً 19.8% / 5.7%)</div></li>
+      <li><div class="order">8</div><div class="txt">إعادة تقييم الميزانية بعد 4 أسابيع من تفعيل تتبع الشراء، بناءً على ROAS الحقيقي لا على بدء الدفع فقط</div></li>
+    </ul>
+  </section>
+
+  <!-- 8. Assumptions -->
+  <section>
+    <div class="section-title"><span class="num">٨</span><h2>فرضيات وملاحظات مهمة</h2></div>
+    <ul class="assump">
+      <li>متوسط قيمة الطلب (~157 ريال) وهامش الربح الإجمالي (34.1%) المستخدمان في حساب نقطة التعادل (ROAS ≈ 2.9x) مأخوذان من بيانات مبيعات فولما الداخلية، وليس من بيانات تيك توك نفسها.</li>
+      <li>"عمليات بدء الدفع" مؤشر نية شراء قوي، لكنه ليس مبيعاً مؤكداً؛ معدل تحوّله الفعلي إلى طلب مدفوع غير معروف حالياً لغياب تتبع "الشراء المكتمل".</li>
+      <li>قهوة فولما منتج استهلاكي متكرر (مع برنامج رفيق فولما)، فالعائد الحقيقي على الإنفاق الإعلاني يجب أن يُقاس بالقيمة الدائمة للعميل (LTV) لا بالطلب الأول فقط — وهذا يدعم تحمّل تكلفة اكتساب أعلى نسبياً في مرحلة النمو.</li>
+      <li>هذا التقرير تحليل وتوصية تسويقية مبنية على البيانات المتاحة، وليس استشارة مالية رسمية؛ يُنصح بمراجعة الأرقام دورياً مع تحسّن جودة التتبع.</li>
+    </ul>
+  </section>
+
+</div>
+
+<footer>
+  <div class="logo-line">فولما روستري — Volma Coffee Roastery</div>
+  تقرير داخلي لأداء التسويق الرقمي · أُعدّ بتاريخ 17 يونيو 2026
+</footer>
+
+<script>
+Chart.defaults.font.family = "'Tajawal', sans-serif";
+Chart.defaults.color = '#2e576b';
+
+const teal = '#2e576b';
+const tealDark = '#012733';
+const amber = '#a8763e';
+const sage = '#4f7a5b';
+const rust = '#9c4a36';
+const beige = '#e8d6b2';
+
+new Chart(document.getElementById('weeklyChart'), {
+  type: 'bar',
+  data: {
+    labels: ['27إبريل-3مايو','4-10مايو','11-17مايو','18-24مايو','25-31مايو','1-7يونيو','8-14يونيو','15-16يونيو'],
+    datasets: [
+      {
+        type: 'bar',
+        label: 'الإنفاق (ريال)',
+        data: [621.83,698.81,43.37,100.09,660.28,410.16,131.25,154.96],
+        backgroundColor: beige,
+        borderRadius: 6,
+        yAxisID: 'y'
+      },
+      {
+        type: 'line',
+        label: 'عمليات بدء الدفع',
+        data: [13,18,6,4,13,17,6,3],
+        borderColor: rust,
+        backgroundColor: rust,
+        tension: 0.3,
+        yAxisID: 'y1',
+        pointRadius: 4
+      }
+    ]
+  },
+  options: {
+    responsive: true,
+    maintainAspectRatio: false,
+    interaction: { mode: 'index', intersect: false },
+    scales: {
+      y: { position: 'left', title: { display: true, text: 'ريال' }, grid: { color: '#f1e6cf' } },
+      y1: { position: 'right', title: { display: true, text: 'عمليات' }, grid: { display: false }, beginAtZero: true }
+    },
+    plugins: { legend: { position: 'bottom' } }
+  }
+});
+
+new Chart(document.getElementById('segmentChart'), {
+  type: 'bar',
+  data: {
+    labels: ['إناث 18-24','إناث 55+ ','ذكور 35-44','إناث 35-44','إناث 25-34','ذكور 55+ ✦','ذكور 45-54 ✦','ذكور 25-34','إناث 45-54 ✦','ذكور 18-24 ✦'],
+    datasets: [{
+      label: 'تكلفة عملية بدء الدفع (ريال)',
+      data: [15.04,16.52,18.01,37.50,54.92,44.79,64.44,77.62,90.88,154.82],
+      backgroundColor: [sage,sage,sage,amber,amber,'#c9c9c9','#c9c9c9',rust,'#c9c9c9',rust],
+      borderRadius: 6
+    }]
+  },
+  options: {
+    indexAxis: 'y',
+    responsive: true,
+    maintainAspectRatio: false,
+    scales: {
+      x: { title: { display: true, text: 'ريال / عملية' }, grid: { color: '#f1e6cf' } },
+      y: { grid: { display: false } }
+    },
+    plugins: { legend: { display: false } }
+  }
+});
+</script>
+
+</body>
+</html>
